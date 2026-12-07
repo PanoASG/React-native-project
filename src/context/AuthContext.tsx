@@ -1,27 +1,51 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut as firebaseSignOut,
+  type User,
+} from 'firebase/auth';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-// In-memory auth for now, so the route guards can be tested.
-// Gets replaced by Firebase Authentication.
-type User = { email: string };
+import { auth } from '@/config/firebase';
 
 type AuthContextValue = {
   user: User | null;
-  signIn: (email: string) => void;
-  signOut: () => void;
+  // True until Firebase has checked whether a saved session exists.
+  initializing: boolean;
+  signIn: (email: string, password: string) => Promise<void>;
+  register: (email: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [initializing, setInitializing] = useState(true);
+
+  useEffect(() => {
+    // Fires once on startup with the saved user (or null), then on every login/logout.
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser);
+      setInitializing(false);
+    });
+    return unsubscribe;
+  }, []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
-      signIn: (email) => setUser({ email }),
-      signOut: () => setUser(null),
+      initializing,
+      signIn: async (email, password) => {
+        await signInWithEmailAndPassword(auth, email.trim(), password);
+      },
+      register: async (email, password) => {
+        await createUserWithEmailAndPassword(auth, email.trim(), password);
+      },
+      signOut: () => firebaseSignOut(auth),
     }),
-    [user],
+    [user, initializing],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
