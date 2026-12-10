@@ -16,3 +16,6 @@ export type Trip = {
   coords: Coordinates | null;
   createdAt: Date;
 };
+
+// The values the user fills in on the add/edit form.
+export type TripInput = Pick<Trip, 'title' | 'location' | 'description' | 'date' | 'rating' | 'favourite'>;

@@ -1,17 +1,21 @@
 import {
+  addDoc,
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
   query,
+  serverTimestamp,
   Timestamp,
+  updateDoc,
   where,
   type DocumentData,
   type DocumentSnapshot,
 } from 'firebase/firestore';
 
 import { db } from '@/config/firebase';
-import type { Coordinates, Trip } from '@/types/trip';
+import type { Coordinates, Trip, TripInput } from '@/types/trip';
 import { TripNotFoundError } from '@/utils/dataErrors';
 
 const tripsCollection = collection(db, 'trips');
@@ -63,4 +67,35 @@ export async function getTrip(id: string): Promise<Trip> {
     throw new TripNotFoundError();
   }
   return toTrip(snapshot);
+}
+
+// Converts form values into the shape stored in Firestore.
+function toFirestoreData(input: TripInput) {
+  return {
+    title: input.title.trim(),
+    location: input.location.trim(),
+    description: input.description.trim(),
+    date: Timestamp.fromDate(input.date),
+    rating: input.rating,
+    favourite: input.favourite,
+  };
+}
+
+// Creates a trip owned by the given user and returns its new ID.
+export async function createTrip(userId: string, input: TripInput): Promise<string> {
+  const ref = await addDoc(tripsCollection, {
+    ...toFirestoreData(input),
+    userId,
+    createdAt: serverTimestamp(),
+  });
+  return ref.id;
+}
+
+// userId and createdAt are left untouched, so a trip always stays with its owner.
+export async function updateTrip(id: string, input: TripInput): Promise<void> {
+  await updateDoc(doc(db, 'trips', id), toFirestoreData(input));
+}
+
+export async function deleteTrip(id: string): Promise<void> {
+  await deleteDoc(doc(db, 'trips', id));
 }

@@ -1,18 +1,22 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Alert, Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { RatingStars } from '@/components/RatingStars';
 import { StateView } from '@/components/StateView';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useTrip } from '@/hooks/useTrip';
+import { deleteTrip } from '@/services/trips';
+import { getDataErrorMessage } from '@/utils/dataErrors';
 import { formatDate } from '@/utils/format';
 
 export default function TripDetailsScreen() {
   // The ID comes from the URL (/trips/<id>), set by the list screen.
   const { id } = useLocalSearchParams<{ id: string }>();
   const { trip, loading, error, retry } = useTrip(id);
+  const [deleting, setDeleting] = useState(false);
 
   if (loading) {
     return <StateView type="loading" />;
@@ -21,6 +25,25 @@ export default function TripDetailsScreen() {
   if (error || !trip) {
     return <StateView type="error" message={error ?? 'Trip not found.'} onRetry={retry} />;
   }
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await deleteTrip(trip.id);
+      // The list reloads when it comes back into focus, so the deleted trip disappears.
+      router.back();
+    } catch (err) {
+      setDeleting(false);
+      Alert.alert('Could not delete trip', getDataErrorMessage(err));
+    }
+  };
+
+  const confirmDelete = () => {
+    Alert.alert('Delete trip?', `"${trip.title}" will be deleted permanently.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: handleDelete },
+    ]);
+  };
 
   return (
     <ScrollView style={styles.background} contentContainerStyle={styles.content} contentInsetAdjustmentBehavior="automatic">
@@ -48,6 +71,7 @@ export default function TripDetailsScreen() {
         {trip.coords ? (
           <PrimaryButton title="Show on map" variant="outline" onPress={() => router.push(`/trips/${trip.id}/map`)} />
         ) : null}
+        <PrimaryButton title="Delete trip" variant="danger" onPress={confirmDelete} loading={deleting} />
       </View>
     </ScrollView>
   );
