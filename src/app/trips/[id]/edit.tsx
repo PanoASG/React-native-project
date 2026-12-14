@@ -35,6 +35,8 @@ export default function EditTripScreen() {
         // Keep the rating inside the slider's 1-5 range, even for older or hand-made trips.
         rating: Math.min(5, Math.max(1, Math.round(trip.rating))),
         favourite: trip.favourite,
+        photo: trip.photo,
+        coords: trip.coords,
       }}
       onSubmit={handleUpdate}
     />

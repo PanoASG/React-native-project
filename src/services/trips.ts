@@ -78,6 +78,8 @@ function toFirestoreData(input: TripInput) {
     date: Timestamp.fromDate(input.date),
     rating: input.rating,
     favourite: input.favourite,
+    photo: input.photo,
+    coords: input.coords,
   };
 }
 

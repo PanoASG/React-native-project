@@ -24,7 +24,21 @@
       "expo-router",
       "expo-font",
       "@react-native-community/datetimepicker",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Trippy needs access to your photos so you can add a picture to your trips.",
+          "cameraPermission": "Trippy needs camera access so you can take a photo for your trip.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Trippy uses your location to tag where a trip took place."
+        }
+      ]
     ],
     "scheme": "trippy",
     "experiments": {

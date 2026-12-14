@@ -18,4 +18,7 @@ export type Trip = {
 };
 
 // The values the user fills in on the add/edit form.
-export type TripInput = Pick<Trip, 'title' | 'location' | 'description' | 'date' | 'rating' | 'favourite'>;
+export type TripInput = Pick<
+  Trip,
+  'title' | 'location' | 'description' | 'date' | 'rating' | 'favourite' | 'photo' | 'coords'
+>;

@@ -4,6 +4,8 @@ import { StyleSheet, Text } from 'react-native';
 import { DatePickerField } from '@/components/DatePickerField';
 import { FormField } from '@/components/FormField';
 import { KeyboardScreen } from '@/components/KeyboardScreen';
+import { LocationTagger } from '@/components/LocationTagger';
+import { PhotoPicker } from '@/components/PhotoPicker';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { RatingSlider } from '@/components/RatingSlider';
 import { SwitchField } from '@/components/SwitchField';
@@ -34,6 +36,8 @@ export const emptyTrip = (): TripInput => ({
   date: new Date(),
   rating: 3,
   favourite: false,
+  photo: null,
+  coords: null,
 });
 
 function validate(values: TripInput): Errors {
@@ -76,6 +80,8 @@ export function TripForm({ initialValues, submitLabel, onSubmit }: Props) {
 
   return (
     <KeyboardScreen>
+      <PhotoPicker value={values.photo} onChange={(photo) => setField('photo', photo)} />
+
       <FormField
         label="Title"
         value={values.title}
@@ -94,6 +100,17 @@ export function TripForm({ initialValues, submitLabel, onSubmit }: Props) {
         placeholder="e.g. Rome, Italy"
         maxLength={TRIP_LIMITS.locationMax}
         returnKeyType="next"
+      />
+
+      <LocationTagger
+        coords={values.coords}
+        onChange={(coords, placeName) => {
+          setField('coords', coords);
+          // Fill in the place name from GPS, unless the user already typed one.
+          if (placeName && !values.location.trim()) {
+            setField('location', placeName);
+          }
+        }}
       />
 
       <DatePickerField
