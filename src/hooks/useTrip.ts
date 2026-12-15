@@ -1,6 +1,6 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
+import { useLoadOnFocus } from '@/hooks/useLoadOnFocus';
 import { getTrip } from '@/services/trips';
 import type { Trip } from '@/types/trip';
 import { getDataErrorMessage } from '@/utils/dataErrors';
@@ -23,11 +23,7 @@ export function useTrip(id: string | undefined) {
     }
   }, [id]);
 
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
-  );
+  useLoadOnFocus(load);
 
   const retry = useCallback(() => {
     setLoading(true);

@@ -1,7 +1,7 @@
-import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { useAuth } from '@/context/AuthContext';
+import { useLoadOnFocus } from '@/hooks/useLoadOnFocus';
 import { getUserTrips } from '@/services/trips';
 import type { Trip } from '@/types/trip';
 import { getDataErrorMessage } from '@/utils/dataErrors';
@@ -29,11 +29,7 @@ export function useTrips() {
     }
   }, [user]);
 
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
-  );
+  useLoadOnFocus(load);
 
   // Pull-to-refresh: shows the spinner at the top of the list while reloading.
   const refresh = useCallback(() => {

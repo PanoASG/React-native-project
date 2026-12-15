@@ -17,6 +17,9 @@ import {
 import { db } from '@/config/firebase';
 import type { Coordinates, Trip, TripInput } from '@/types/trip';
 import { TripNotFoundError } from '@/utils/dataErrors';
+import { withTimeout } from '@/utils/timeout';
+
+const REQUEST_TIMEOUT = 15_000;
 
 const tripsCollection = collection(db, 'trips');
 
@@ -57,12 +60,12 @@ function toTrip(snapshot: DocumentSnapshot<DocumentData>): Trip {
 // Returns the user's trips, newest trip date first.
 // The security rules only allow this query because it filters by the user's own ID.
 export async function getUserTrips(userId: string): Promise<Trip[]> {
-  const snapshot = await getDocs(query(tripsCollection, where('userId', '==', userId)));
+  const snapshot = await withTimeout(getDocs(query(tripsCollection, where('userId', '==', userId))), REQUEST_TIMEOUT);
   return snapshot.docs.map(toTrip).sort((a, b) => b.date.getTime() - a.date.getTime());
 }
 
 export async function getTrip(id: string): Promise<Trip> {
-  const snapshot = await getDoc(doc(db, 'trips', id));
+  const snapshot = await withTimeout(getDoc(doc(db, 'trips', id)), REQUEST_TIMEOUT);
   if (!snapshot.exists()) {
     throw new TripNotFoundError();
   }

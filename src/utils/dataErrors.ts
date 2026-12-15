@@ -1,9 +1,14 @@
 import { FirebaseError } from 'firebase/app';
 
+import { TimeoutError } from '@/utils/timeout';
+
 // Turns Firestore errors into messages a user can understand.
 export function getDataErrorMessage(error: unknown): string {
   if (error instanceof TripNotFoundError) {
     return error.message;
+  }
+  if (error instanceof TimeoutError) {
+    return 'Could not reach the server. Check your connection and try again.';
   }
   if (!(error instanceof FirebaseError)) {
     return 'Something went wrong. Please try again.';
