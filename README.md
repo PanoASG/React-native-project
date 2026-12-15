@@ -2,7 +2,9 @@
 
 A travel diary app built with React Native and Expo. You can save trips with photos, ratings and the place where they happened, and look back at them later.
 
-**APK download:** https://expo.dev/accounts/stasko/projects/trippy/builds/4267173b-d007-4d05-840b-10f6b2d5f724
+**APK download:** [Trippy v1.0.0 (.apk)](https://github.com/PanoASG/React-native-project/releases/download/1.0.0/application-4267173b-d007-4d05-840b-10f6b2d5f724.apk)
+
+Also available on the [GitHub release page](https://github.com/PanoASG/React-native-project/releases/tag/1.0.0) and the [Expo build page](https://expo.dev/accounts/stasko/projects/trippy/builds/4267173b-d007-4d05-840b-10f6b2d5f724).
 
 ## Tech Stack
 
